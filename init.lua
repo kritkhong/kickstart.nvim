@@ -700,12 +700,14 @@ do
     pyright = {}, -- Python: types, undefined names, bad imports, arg mismatches
     ruff = {}, -- Python: linter — unused imports, undefined vars, dead code (+ autofix)
     lemminx = {}, -- XML: malformed Odoo views/reports — unclosed tags, bad nesting
-    --
-    -- Some languages (like typescript) have entire language plugins that can be useful:
-    --    https://github.com/pmizio/typescript-tools.nvim
-    --
-    -- But for many setups, the LSP (`ts_ls`) will work just fine
-    -- ts_ls = {},
+
+    -- TypeScript / JavaScript: vtsls wraps VSCode's own TS extension, so features match VSCode
+    vtsls = {
+      settings = {
+        -- Use the project's node_modules/typescript (not vtsls's bundled one) so errors match `tsc`
+        vtsls = { autoUseWorkspaceTsdk = true },
+      },
+    },
 
     stylua = {}, -- Used to format Lua code
 
@@ -772,6 +774,11 @@ do
     vim.lsp.config(name, server)
     vim.lsp.enable(name)
   end
+
+  -- oxlint (JS/TS linter) is kept out of `servers` on purpose so Mason doesn't install it:
+  -- lspconfig runs the project's own node_modules/.bin/oxlint, so the editor matches `npm run lint`
+  -- (type-aware rules turn on automatically when the project has tsgolint installed)
+  vim.lsp.enable 'oxlint'
 end
 
 -- ============================================================
@@ -788,6 +795,8 @@ do
       local enabled_filetypes = {
         -- lua = true,
         -- python = true,
+        typescript = true,
+        javascript = true,
       }
       if enabled_filetypes[vim.bo[bufnr].filetype] then
         return { timeout_ms = 500 }
@@ -806,6 +815,12 @@ do
       --
       -- You can use 'stop_after_first' to run the first available formatter from the list
       -- javascript = { "prettierd", "prettier", stop_after_first = true },
+
+      -- conform finds prettier in the project's node_modules, so it uses the project's .prettierrc
+      typescript = { 'prettier' },
+      javascript = { 'prettier' },
+      json = { 'prettier' },
+      jsonc = { 'prettier' },
     },
   }
 
@@ -908,7 +923,7 @@ do
   vim.pack.add { { src = gh 'nvim-treesitter/nvim-treesitter', version = 'main' } }
 
   -- Ensure basic parsers are installed
-  local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'python', 'query', 'vim', 'vimdoc', 'xml' }
+  local parsers = { 'bash', 'c', 'diff', 'html', 'javascript', 'json', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'python', 'query', 'tsx', 'typescript', 'vim', 'vimdoc', 'xml' }
   require('nvim-treesitter').install(parsers)
 
   ---@param buf integer
