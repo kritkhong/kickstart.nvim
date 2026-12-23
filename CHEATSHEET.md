@@ -58,6 +58,26 @@ Inside any picker: type to filter · `Ctrl-n`/`Ctrl-p` move · `Enter` open · `
 | `<space>q` | list all diagnostics in a quickfix panel |
 | `:LspRestart` | reload the LSP (e.g. after a pyright config change) |
 
+## 🔀 Reviewing changes — diffview
+
+| Key | Does |
+|---|---|
+| `<space>gp` | all committed changes of this **branch**, as in a PR |
+| `<space>gd` | all **uncommitted** changes |
+| `<space>gh` | **history** of the current file |
+| `Tab` / `Shift-Tab` | next / previous file (inside the view) |
+| `<space>gc` | close the view |
+
+## 🗂️ Session & view
+
+| Key | Does |
+|---|---|
+| `<space>wr` | **restore** the files you had open in this folder + branch |
+| `<space>ws` | select a session from another folder |
+| `<space>tc` | toggle the sticky class / method lines at the top |
+
+Files changed on disk reload by themselves within 2 seconds, unless you have unsaved edits.
+
 ## 💾 Files & saving
 
 `:w` save · `:q` quit window · `:wq` save+quit · `:qa` quit all
